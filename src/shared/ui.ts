@@ -53,36 +53,30 @@ export function createButton(text: string, onClick: () => void, className?: stri
   return btn;
 }
 
-// --- Stepped lesson system ---
+// --- Lesson layout ---
 
-export interface LessonStep {
-  /** HTML for this step's explanation */
-  explanation: string;
-  /** Controls (sliders, buttons) to show for this step */
-  controls?: HTMLElement[];
-  /** Equation elements to show */
-  equations?: { label?: string; el: HTMLElement; update: () => void }[];
+export interface EquationBinding {
+  label?: string;
+  el: HTMLElement;
+  update: () => void;
 }
 
-export interface SteppedLessonContext {
+export interface LessonContext {
   container: HTMLDivElement;
   canvasArea: HTMLDivElement;
-  /** Current step index */
-  currentStep: number;
-  /** Advance to next step */
-  advance: () => void;
-  /** Get the step count */
-  stepCount: number;
-  /** Re-render current state (call after canvas changes) */
+  /** Call to re-render all equation bindings */
   refresh: () => void;
 }
 
-export function createSteppedLesson(
+export function createLesson(
   title: string,
   subtitle: string,
-  steps: LessonStep[],
-  onStepChange?: (step: number) => void,
-): SteppedLessonContext {
+  explanationHTML: string,
+  opts?: {
+    controls?: HTMLElement[];
+    equations?: EquationBinding[];
+  },
+): LessonContext {
   const container = document.createElement('div');
   container.className = 'lesson-container';
 
@@ -114,28 +108,39 @@ export function createSteppedLesson(
   const leftCol = document.createElement('div');
   leftCol.className = 'lesson-left';
 
-  // Steps container — holds all revealed steps
-  const stepsContainer = document.createElement('div');
-  stepsContainer.className = 'steps-container';
+  // Explanation
+  const explanationEl = document.createElement('div');
+  explanationEl.className = 'lesson-explanation';
+  explanationEl.innerHTML = explanationHTML;
+  leftCol.appendChild(explanationEl);
 
-  // Equation area (shared, updates per step)
-  const equationArea = document.createElement('div');
-  equationArea.className = 'equation-area';
+  // Equations
+  const equations = opts?.equations ?? [];
+  if (equations.length > 0) {
+    const equationArea = document.createElement('div');
+    equationArea.className = 'equation-area';
+    for (const eq of equations) {
+      if (eq.label) {
+        const lbl = document.createElement('div');
+        lbl.className = 'equation-label';
+        lbl.textContent = eq.label;
+        equationArea.appendChild(lbl);
+      }
+      equationArea.appendChild(eq.el);
+    }
+    leftCol.appendChild(equationArea);
+  }
 
-  // Controls area (shared, updates per step)
-  const controlsArea = document.createElement('div');
-  controlsArea.className = 'controls-area';
-
-  // Continue button
-  const continueBtn = document.createElement('button');
-  continueBtn.className = 'continue-btn';
-  continueBtn.textContent = 'Continue \u2192';
-
-  // Step indicator
-  const stepIndicator = document.createElement('div');
-  stepIndicator.className = 'step-indicator';
-
-  leftCol.append(stepsContainer, equationArea, controlsArea, continueBtn, stepIndicator);
+  // Controls
+  const controls = opts?.controls ?? [];
+  if (controls.length > 0) {
+    const controlsArea = document.createElement('div');
+    controlsArea.className = 'controls-area';
+    for (const ctrl of controls) {
+      controlsArea.appendChild(ctrl);
+    }
+    leftCol.appendChild(controlsArea);
+  }
 
   // Canvas area
   const canvasArea = document.createElement('div');
@@ -144,106 +149,13 @@ export function createSteppedLesson(
   content.append(leftCol, canvasArea);
   container.append(backLink, header, content);
 
-  let currentStep = 0;
-  const stepElements: HTMLDivElement[] = [];
-
-  function renderStep(index: number) {
-    // Create step element if not yet created
-    if (!stepElements[index]) {
-      const step = steps[index];
-      const stepEl = document.createElement('div');
-      stepEl.className = 'step-block';
-      stepEl.innerHTML = step.explanation;
-      stepElements[index] = stepEl;
-      stepsContainer.appendChild(stepEl);
-      // Trigger animation
-      requestAnimationFrame(() => stepEl.classList.add('visible'));
-    }
-
-    // Dim previous steps
-    stepElements.forEach((el, i) => {
-      el.classList.toggle('dimmed', i < index);
-    });
-
-    // Update equations
-    equationArea.innerHTML = '';
-    const step = steps[index];
-    if (step.equations && step.equations.length > 0) {
-      equationArea.style.display = '';
-      for (const eq of step.equations) {
-        if (eq.label) {
-          const lbl = document.createElement('div');
-          lbl.className = 'equation-label';
-          lbl.textContent = eq.label;
-          equationArea.appendChild(lbl);
-        }
-        equationArea.appendChild(eq.el);
-      }
-    } else {
-      equationArea.style.display = 'none';
-    }
-
-    // Update controls
-    controlsArea.innerHTML = '';
-    if (step.controls && step.controls.length > 0) {
-      controlsArea.style.display = '';
-      for (const ctrl of step.controls) {
-        controlsArea.appendChild(ctrl);
-      }
-    } else {
-      controlsArea.style.display = 'none';
-    }
-
-    // Update continue button
-    if (index >= steps.length - 1) {
-      continueBtn.style.display = 'none';
-    } else {
-      continueBtn.style.display = '';
-    }
-
-    // Update step indicator
-    stepIndicator.textContent = `${index + 1} / ${steps.length}`;
-
-    // Scroll the new step into view within the left column
-    const lastStep = stepElements[index];
-    if (lastStep) {
-      setTimeout(() => {
-        lastStep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 50);
-    }
-  }
-
-  function advance() {
-    if (currentStep < steps.length - 1) {
-      currentStep++;
-      renderStep(currentStep);
-      onStepChange?.(currentStep);
-    }
-  }
-
   function refresh() {
-    const step = steps[currentStep];
-    if (step.equations) {
-      for (const eq of step.equations) {
-        eq.update();
-      }
+    for (const eq of equations) {
+      eq.update();
     }
   }
 
-  continueBtn.addEventListener('click', advance);
-
-  // Initial render (defer onStepChange so caller can finish setup)
-  renderStep(0);
-  requestAnimationFrame(() => onStepChange?.(0));
-
-  return {
-    container,
-    canvasArea,
-    get currentStep() { return currentStep; },
-    advance,
-    stepCount: steps.length,
-    refresh,
-  };
+  return { container, canvasArea, refresh };
 }
 
 /** Create a canvas element sized to fill its container */

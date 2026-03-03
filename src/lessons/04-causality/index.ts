@@ -1,10 +1,10 @@
 // Lesson 4: Causality & the Cone
-// Build up: timelike pair → ordering preserved → spacelike pair → ordering flips → why it matters
+// Timelike ordering is preserved, spacelike ordering can flip
 
 import { setupCanvas, clear, drawLine, drawCircle, drawText, drawGrid, drawAxes, type DrawCtx, toWorld, isNear } from '../../shared/canvas.ts';
 import { lorentzBoostRapidity, intervalBetween, classifyInterval } from '../../shared/math.ts';
 import { colors } from '../../shared/colors.ts';
-import { createSlider, createSteppedLesson, createResponsiveCanvas, getCanvasPos } from '../../shared/ui.ts';
+import { createSlider, createLesson, createResponsiveCanvas, getCanvasPos } from '../../shared/ui.ts';
 import { reactiveTeX, fmt } from '../../shared/katex-bind.ts';
 import type { SpacetimeEvent } from '../../shared/math.ts';
 
@@ -54,68 +54,25 @@ export function init(app: HTMLElement) {
     onChange: (v) => { eta = v; draw(); lesson.refresh(); },
   });
 
-  const lesson = createSteppedLesson(
+  const lesson = createLesson(
     'Causality & the Cone',
     'Why does the boundary matter?',
-    [
-      // Step 1: Two events, inside the cone
-      {
-        explanation: `
-          <p>Place two events in spacetime: <strong style="color:${colors.pointA}">A</strong> at the origin, and <strong style="color:${colors.pointB}">B</strong> above it, inside the light cone.</p>
-          <p>In our frame, A happens first (it's at t = 0) and B happens later. This seems like the kind of setup where A could <em>cause</em> B — a signal could travel from A to B at less than the speed of light.</p>
-          <p>But what about other observers? Does <em>everyone</em> agree that A comes first?</p>
-        `,
-        equations: [
-          { label: 'Interval', el: eqInterval.el, update: eqInterval.update },
-        ],
-      },
-      // Step 2: Boost — timelike ordering preserved
-      {
-        explanation: `
-          <p>Use the slider to boost. You're now looking at the same two events from a moving frame.</p>
-          <p>The time gap changes — Δt' is different from Δt. But <strong>A always comes before B</strong>. No matter how hard you boost, you can't make B happen first. Try it.</p>
-          <div class="key-insight">
-            For events inside the cone (timelike separation), the temporal ordering is <strong>absolute</strong>. Every observer agrees on which came first. Cause and effect are well-defined.
-          </div>
-        `,
-        controls: [boostSlider],
-        equations: [
-          { label: 'Temporal ordering', el: eqTimes.el, update: eqTimes.update },
-          { el: eqOrder.el, update: eqOrder.update },
-        ],
-      },
-      // Step 3: Move B outside — spacelike
-      {
-        explanation: `
-          <p>Now drag <strong style="color:${colors.pointB}">B</strong> outside the light cone — into the "elsewhere" region. Place it to the right, outside the yellow diagonals.</p>
-          <p>Reset the boost to zero. In our frame, maybe A still comes before B. But now boost...</p>
-          <p><strong>The ordering flips.</strong> There exists a frame where B happens before A. And another where they're simultaneous. The equation shows "FLIPPED" in red when this happens.</p>
-        `,
-        controls: [boostSlider],
-        equations: [
-          { label: 'Interval & ordering', el: eqInterval.el, update: eqInterval.update },
-          { el: eqTimes.el, update: eqTimes.update },
-          { el: eqOrder.el, update: eqOrder.update },
-        ],
-      },
-      // Step 4: Why this matters
-      {
-        explanation: `
-          <p>This is the deep reason for the speed limit.</p>
-          <p>Imagine A is "you send a message" and B is "the message arrives." If B is inside the cone, every observer agrees you sent it first. Cause and effect work.</p>
-          <p>But if B is outside the cone — if the message traveled faster than light — then some observers see the message arrive <em>before you sent it</em>. And if they can also send FTL messages back, you get a reply before you asked the question. Events cause themselves. Paradoxes become physical.</p>
-          <div class="key-insight">
-            The speed limit is not a law imposed on particles. It's a <strong>consequence of consistent causal ordering</strong>. Inside the cone, cause precedes effect in all frames. Outside, it doesn't. The universe doesn't "forbid" FTL — the geometry makes it logically incoherent.
-          </div>
-        `,
-        controls: [boostSlider],
-        equations: [
-          { el: eqInterval.el, update: eqInterval.update },
-          { el: eqTimes.el, update: eqTimes.update },
-        ],
-      },
-    ],
-    () => { draw(); },
+    `
+      <p>Two events: <strong style="color:${colors.pointA}">A</strong> at the origin and <strong style="color:${colors.pointB}">B</strong> which you can drag. When B is inside the light cone (timelike separation), boost all you want — A always comes before B. The ordering is absolute.</p>
+      <p>Now drag <strong style="color:${colors.pointB}">B</strong> outside the cone (spacelike). Boost — and the ordering <strong>flips</strong>. Some observers see B before A. The equation shows "FLIPPED" in red when this happens.</p>
+      <p>This is why the speed limit exists. If a message could travel faster than light (outside the cone), some observers would see the reply arrive before the question was asked. Cause and effect break down.</p>
+      <div class="key-insight">
+        The speed limit isn't a law imposed on particles. It's a consequence of consistent causal ordering. Inside the cone, cause precedes effect in all frames. Outside, it doesn't. The geometry makes FTL logically incoherent.
+      </div>
+    `,
+    {
+      controls: [boostSlider],
+      equations: [
+        { label: 'Interval', el: eqInterval.el, update: eqInterval.update },
+        { label: 'Temporal ordering', el: eqTimes.el, update: eqTimes.update },
+        { el: eqOrder.el, update: eqOrder.update },
+      ],
+    },
   );
 
   const canvas = createResponsiveCanvas();
@@ -125,7 +82,6 @@ export function init(app: HTMLElement) {
   function draw() {
     dc = setupCanvas(canvas, WORLD);
     clear(dc);
-    const step = lesson.currentStep;
 
     // Light cone fill
     const [ox, oy] = [dc.cs.originX, dc.cs.originY];
@@ -154,8 +110,8 @@ export function init(app: HTMLElement) {
     drawLine(dc, -RANGE, -RANGE, RANGE, RANGE, colors.cone, 2);
     drawLine(dc, -RANGE, RANGE, RANGE, -RANGE, colors.cone, 2);
 
-    // Simultaneity line (from step 1)
-    if (step >= 1 && Math.abs(eta) > 0.01) {
+    // Simultaneity line
+    if (Math.abs(eta) > 0.01) {
       const th = Math.tanh(eta);
       drawLine(dc, -RANGE, th * -RANGE, RANGE, th * RANGE, 'rgba(108, 138, 255, 0.35)', 1.5, [6, 4]);
       drawText(dc, RANGE * 0.8, th * RANGE * 0.8, "t' = 0", 'rgba(108, 138, 255, 0.5)', '11px system-ui', 'left', 'top', [4, 4]);
@@ -168,7 +124,7 @@ export function init(app: HTMLElement) {
     drawLine(dc, eventA.x, eventA.t, eventB.x, eventB.t, lineColor, 2, [4, 4]);
 
     // Boosted time labels
-    if (step >= 1 && Math.abs(eta) > 0.01) {
+    if (Math.abs(eta) > 0.01) {
       const bA = lorentzBoostRapidity(eventA, eta);
       const bB = lorentzBoostRapidity(eventB, eta);
       drawText(dc, eventA.x, eventA.t, `t'=${fmt(bA.t, 1)}`, colors.accent, '11px system-ui', 'right', 'top', [-10, 6]);
@@ -189,10 +145,9 @@ export function init(app: HTMLElement) {
     lesson.refresh();
   }
 
-  // Drag event B (from step 2 onward)
+  // Drag event B
   let dragging = false;
   canvas.addEventListener('mousedown', (e) => {
-    if (lesson.currentStep < 2) return;
     const pos = getCanvasPos(canvas, e);
     if (dc && isNear(dc, eventB.x, eventB.t, pos.x, pos.y, 16)) dragging = true;
   });

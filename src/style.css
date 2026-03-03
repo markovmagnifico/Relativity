@@ -182,54 +182,27 @@ body {
   padding-bottom: 16px;
 }
 
-/* ===== Stepped lesson blocks ===== */
-.steps-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.step-block {
+/* ===== Lesson explanation ===== */
+.lesson-explanation {
   font-size: 0.92rem;
   line-height: 1.7;
   color: var(--text-muted);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
 }
 
-.step-block:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-}
-
-.step-block.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.step-block.dimmed {
-  opacity: 0.45;
-  transition: opacity 0.6s ease;
-}
-
-.step-block p {
+.lesson-explanation p {
   margin-bottom: 10px;
 }
 
-.step-block p:last-child {
+.lesson-explanation p:last-child {
   margin-bottom: 0;
 }
 
-.step-block strong {
+.lesson-explanation strong {
   color: var(--text);
   font-weight: 600;
 }
 
-.step-block .key-insight {
+.lesson-explanation .key-insight {
   background: rgba(108, 138, 255, 0.08);
   border-left: 3px solid var(--accent);
   padding: 12px 16px;
@@ -238,34 +211,6 @@ body {
   color: var(--text);
   font-size: 0.88rem;
   line-height: 1.65;
-}
-
-/* Continue button */
-.continue-btn {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 10px 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.1s;
-  align-self: flex-start;
-}
-.continue-btn:hover {
-  background: #5a7aff;
-}
-.continue-btn:active {
-  transform: scale(0.97);
-}
-
-/* Step indicator */
-.step-indicator {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  text-align: center;
-  padding-top: 4px;
 }
 
 /* ===== Equation area ===== */
@@ -305,6 +250,32 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.mode-row {
+  display: flex;
+  gap: 6px;
+}
+
+.mode-btn {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.mode-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text);
+}
+.mode-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
 }
 
 /* ===== Canvas ===== */

@@ -1,10 +1,10 @@
 // Lesson 1: Rotations & Invariance
-// Multi-step buildup: point → rotation → invariant → "no walls"
+// A point, a rotation, and the thing that doesn't change
 
 import { setupCanvas, clear, drawLine, drawCircle, drawText, drawGrid, drawAxes, drawCurve, type DrawCtx, toWorld, isNear } from '../../shared/canvas.ts';
 import { rotate, euclideanNormSq } from '../../shared/math.ts';
 import { colors } from '../../shared/colors.ts';
-import { createSlider, createSteppedLesson, createResponsiveCanvas, getCanvasPos } from '../../shared/ui.ts';
+import { createSlider, createLesson, createResponsiveCanvas, getCanvasPos } from '../../shared/ui.ts';
 import { reactiveTeX, fmt } from '../../shared/katex-bind.ts';
 
 const RANGE = 4;
@@ -14,17 +14,12 @@ export function init(app: HTMLElement) {
   let point = { x: 2.5, y: 1.5 };
   let theta = 0;
 
-  // Equations
   const eqCoords = reactiveTeX(() =>
     `(x, y) = (${fmt(point.x)},\\; ${fmt(point.y)})`
   );
   const eqRotated = reactiveTeX(() => {
     const r = rotate(point, -theta);
     return `(x', y') = (${fmt(r.x)},\\; ${fmt(r.y)})`;
-  });
-  const eqInvariant = reactiveTeX(() => {
-    const r2 = euclideanNormSq(point);
-    return `x^2 + y^2 = ${fmt(point.x)}^2 + ${fmt(point.y)}^2 = \\mathbf{${fmt(r2)}}`;
   });
   const eqInvariantBoth = reactiveTeX(() => {
     const r2 = euclideanNormSq(point);
@@ -42,68 +37,28 @@ export function init(app: HTMLElement) {
     onChange: (v) => { theta = v; draw(); lesson.refresh(); },
   });
 
-  const lesson = createSteppedLesson(
+  const lesson = createLesson(
     'Rotations & Invariance',
     'What stays the same when coordinates change?',
-    [
-      // Step 1: Just a point
-      {
-        explanation: `
-          <p>A point sits in a plane. It has coordinates <strong>(x, y)</strong> — two numbers that tell you where it is relative to some axes.</p>
-          <p>Drag the <strong style="color:${colors.pointA}">blue point</strong> around. Watch the coordinates update.</p>
-          <p>Simple enough. But here's the question: what happens if we tilt the axes?</p>
-        `,
-        equations: [
-          { label: 'Coordinates', el: eqCoords.el, update: eqCoords.update },
-        ],
-      },
-      // Step 2: Add rotation
-      {
-        explanation: `
-          <p>Now we can rotate the coordinate system. The point hasn't moved — but its coordinates in the new (primed) system are different.</p>
-          <p>Use the slider to rotate. The <span style="color:${colors.accent}">blue dashed axes</span> are the rotated frame. Notice how (x, y) and (x', y') both change as you rotate — they're different descriptions of the same point.</p>
-        `,
-        controls: [thetaSlider],
-        equations: [
-          { label: 'Original frame', el: eqCoords.el, update: eqCoords.update },
-          { label: 'Rotated frame', el: eqRotated.el, update: eqRotated.update },
-        ],
-      },
-      // Step 3: The invariant
-      {
-        explanation: `
-          <p>The coordinates change — but look at <strong>x² + y²</strong>. It's the same number in both frames. Always.</p>
-          <p>This is the <strong>distance squared</strong> from the origin. Rotation can't change it, because rotation doesn't move the point — it just relabels it.</p>
-          <p>The dashed green circle shows all the points at this distance. Rotation slides the point along the circle but never off it.</p>
-          <div class="key-insight">
-            A quantity that doesn't change under a transformation is called an <strong>invariant</strong>. For rotations, the invariant is x² + y². The coordinates are just labels. The invariant is what's real.
-          </div>
-        `,
-        controls: [thetaSlider],
-        equations: [
-          { label: 'Invariant (same in both frames)', el: eqInvariantBoth.el, update: eqInvariantBoth.update },
-        ],
-      },
-      // Step 4: No walls
-      {
-        explanation: `
-          <p>One more thing to notice — and this is the setup for everything that follows.</p>
-          <p>With a <strong>plus sign</strong> between x² and y², the invariant curve is a <strong>circle</strong>. And a circle has no gaps. Every point on it can be rotated to every other point. There are no forbidden regions, no walls, no boundaries.</p>
-          <p>Any direction is reachable from any other by a smooth rotation.</p>
-          <div class="key-insight">
-            Hold this thought: <strong>plus sign → circle → everything connects</strong>. In the next lesson, we'll change that sign and see what breaks.
-          </div>
-        `,
-        controls: [thetaSlider],
-        equations: [
-          { el: eqInvariant.el, update: eqInvariant.update },
-        ],
-      },
-    ],
-    () => { draw(); },
+    `
+      <p>A point sits in a plane. It has coordinates <strong>(x, y)</strong> — two numbers that tell you where it is relative to some axes. Drag the <strong style="color:${colors.pointA}">blue point</strong> around and watch the coordinates update.</p>
+      <p>Now use the slider to rotate the coordinate system. The point hasn't moved — but its coordinates in the new (primed) system are different. The <span style="color:${colors.accent}">blue dashed axes</span> are the rotated frame.</p>
+      <p>The coordinates change — but look at <strong>x² + y²</strong>. It's the same number in both frames. Always. This is the <strong>distance squared</strong> from the origin. Rotation can't change it, because rotation doesn't move the point — it just relabels it.</p>
+      <p>The dashed green circle shows all the points at this distance. Rotation slides the point along the circle but never off it.</p>
+      <div class="key-insight">
+        A quantity that doesn't change under a transformation is called an <strong>invariant</strong>. For rotations, the invariant is x² + y². The <strong>plus sign</strong> between x² and y² gives a <strong>circle</strong> — and a circle has no gaps, no walls, no boundaries. Every direction connects to every other. Hold this thought.
+      </div>
+    `,
+    {
+      controls: [thetaSlider],
+      equations: [
+        { label: 'Original frame', el: eqCoords.el, update: eqCoords.update },
+        { label: 'Rotated frame', el: eqRotated.el, update: eqRotated.update },
+        { label: 'Invariant (same in both)', el: eqInvariantBoth.el, update: eqInvariantBoth.update },
+      ],
+    },
   );
 
-  // Canvas setup
   const canvas = createResponsiveCanvas();
   lesson.canvasArea.appendChild(canvas);
 
@@ -113,27 +68,22 @@ export function init(app: HTMLElement) {
     dc = setupCanvas(canvas, WORLD);
     clear(dc);
 
-    const step = lesson.currentStep;
-
-    // Grid (always)
     drawGrid(dc, -RANGE, RANGE, -RANGE, RANGE, 1, colors.grid);
 
-    // Invariant circle (from step 2)
-    if (step >= 2) {
-      const r = Math.sqrt(euclideanNormSq(point));
-      const circlePoints: [number, number][] = [];
-      for (let i = 0; i <= 64; i++) {
-        const a = (i / 64) * Math.PI * 2;
-        circlePoints.push([r * Math.cos(a), r * Math.sin(a)]);
-      }
-      drawCurve(dc, circlePoints, colors.invariant, 1.5, [4, 4]);
+    // Invariant circle
+    const r = Math.sqrt(euclideanNormSq(point));
+    const circlePoints: [number, number][] = [];
+    for (let i = 0; i <= 64; i++) {
+      const a = (i / 64) * Math.PI * 2;
+      circlePoints.push([r * Math.cos(a), r * Math.sin(a)]);
     }
+    drawCurve(dc, circlePoints, colors.invariant, 1.5, [4, 4]);
 
-    // Original axes (always)
+    // Original axes
     drawAxes(dc, -RANGE, RANGE, -RANGE, RANGE, 'x', 'y', colors.axis);
 
-    // Rotated axes (from step 1, but only visible when theta != 0)
-    if (step >= 1 && Math.abs(theta) > 0.01) {
+    // Rotated axes
+    if (Math.abs(theta) > 0.01) {
       const axLen = RANGE * 0.9;
       const rx = { x: axLen, y: 0 };
       const ry = { x: 0, y: axLen };
@@ -149,8 +99,8 @@ export function init(app: HTMLElement) {
     drawLine(dc, point.x, point.y, point.x, 0, colors.textDim, 1, [3, 3]);
     drawLine(dc, point.x, point.y, 0, point.y, colors.textDim, 1, [3, 3]);
 
-    // Projections onto rotated axes (from step 1)
-    if (step >= 1 && Math.abs(theta) > 0.01) {
+    // Projections onto rotated axes
+    if (Math.abs(theta) > 0.01) {
       const rCoords = rotate(point, -theta);
       const projX = rotate({ x: rCoords.x, y: 0 }, theta);
       const projY = rotate({ x: 0, y: rCoords.y }, theta);
