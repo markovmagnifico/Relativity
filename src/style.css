@@ -135,27 +135,37 @@ body {
 .lesson-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 24px 60px;
+  padding: 32px 24px 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lesson-header {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 32px;
+  margin-bottom: 24px;
+  align-items: center;
 }
 
 .back-link {
-  display: inline-block;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.9rem;
-  margin-bottom: 20px;
   transition: color 0.2s;
 }
 .back-link:hover { color: var(--accent); }
 
-.lesson-header {
-  margin-bottom: 32px;
+.lesson-header-text {
+  text-align: center;
 }
-.lesson-header h1 {
+.lesson-header-text h1 {
   font-size: 1.8rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .lesson-subtitle {
   color: var(--text-muted);
@@ -166,21 +176,19 @@ body {
   display: grid;
   grid-template-columns: 400px 1fr;
   gap: 32px;
-  align-items: start;
+  flex: 1;
+  min-height: 0;
 }
 
 .lesson-left {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  position: sticky;
-  top: 32px;
-  max-height: calc(100vh - 64px);
+  position: relative;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.1) transparent;
-  padding-bottom: 16px;
+  padding-right: 12px;
+  margin-bottom: 24px;
 }
+
 
 /* ===== Lesson explanation ===== */
 .lesson-explanation {
@@ -286,6 +294,9 @@ body {
   overflow: hidden;
   aspect-ratio: 1;
   max-height: 600px;
+  align-self: start;
+  justify-self: center;
+  margin-bottom: 24px;
 }
 
 .lesson-canvas {
@@ -362,9 +373,12 @@ input[type="range"]::-moz-range-thumb {
   .lesson-content {
     grid-template-columns: 1fr;
   }
-  .lesson-left {
-    position: static;
-    max-height: none;
+  .lesson-container {
+    height: auto;
+    overflow: visible;
+  }
+  .lesson-content {
+    min-height: auto;
   }
   .canvas-area {
     aspect-ratio: auto;

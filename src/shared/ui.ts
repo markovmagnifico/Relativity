@@ -90,15 +90,18 @@ export function createLesson(
     window.location.hash = '';
   });
 
-  // Header
+  // Header (back link + centered title in one row)
   const header = document.createElement('div');
   header.className = 'lesson-header';
+  const headerText = document.createElement('div');
+  headerText.className = 'lesson-header-text';
   const h1 = document.createElement('h1');
   h1.textContent = title;
   const sub = document.createElement('p');
   sub.className = 'lesson-subtitle';
   sub.textContent = subtitle;
-  header.append(h1, sub);
+  headerText.append(h1, sub);
+  header.append(backLink, headerText);
 
   // Content grid
   const content = document.createElement('div');
@@ -142,12 +145,34 @@ export function createLesson(
     leftCol.appendChild(controlsArea);
   }
 
+  // Scroll-driven fade: remove bottom fade when scrolled to end
+  function updateScrollFade() {
+    const atTop = leftCol.scrollTop < 4;
+    const atBottom = leftCol.scrollHeight - leftCol.scrollTop - leftCol.clientHeight < 4;
+
+    let mask: string;
+    if (atTop && atBottom) {
+      mask = 'none';
+    } else if (atTop) {
+      mask = 'linear-gradient(to bottom, black 0%, black 92%, transparent 100%)';
+    } else if (atBottom) {
+      mask = 'linear-gradient(to bottom, transparent 0%, black 8%, black 100%)';
+    } else {
+      mask = 'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)';
+    }
+    leftCol.style.maskImage = mask;
+    leftCol.style.webkitMaskImage = mask;
+  }
+  leftCol.addEventListener('scroll', updateScrollFade, { passive: true });
+  // Run once after layout
+  requestAnimationFrame(updateScrollFade);
+
   // Canvas area
   const canvasArea = document.createElement('div');
   canvasArea.className = 'canvas-area';
 
   content.append(leftCol, canvasArea);
-  container.append(backLink, header, content);
+  container.append(header, content);
 
   function refresh() {
     for (const eq of equations) {
