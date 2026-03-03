@@ -1,0 +1,405 @@
+@import 'katex/dist/katex.min.css';
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #1a1a28;
+  --text: #e0e0e8;
+  --text-muted: #8888a0;
+  --text-dim: #555568;
+  --accent: #6c8aff;
+  --accent-dim: rgba(108, 138, 255, 0.3);
+  --border: rgba(255, 255, 255, 0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+html {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* ===== Landing Page ===== */
+.landing {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 80px 24px 60px;
+}
+
+.landing-header {
+  margin-bottom: 64px;
+}
+
+.landing-header h1 {
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.landing-header p {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.lesson-card {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  text-decoration: none;
+  color: inherit;
+}
+
+.lesson-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.card-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  min-width: 64px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  border-right: 1px solid var(--border);
+}
+
+.card-preview {
+  width: 180px;
+  min-width: 180px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+}
+
+.card-preview canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.card-body {
+  padding: 20px 24px;
+  flex: 1;
+}
+
+.card-body h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.card-body p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ===== Lesson Page ===== */
+.lesson-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--accent); }
+
+.lesson-header {
+  margin-bottom: 32px;
+}
+.lesson-header h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.lesson-subtitle {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.lesson-content {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.lesson-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 32px;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+  padding-bottom: 16px;
+}
+
+/* ===== Stepped lesson blocks ===== */
+.steps-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.step-block {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.step-block:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.step-block.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.step-block.dimmed {
+  opacity: 0.45;
+  transition: opacity 0.6s ease;
+}
+
+.step-block p {
+  margin-bottom: 10px;
+}
+
+.step-block p:last-child {
+  margin-bottom: 0;
+}
+
+.step-block strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.step-block .key-insight {
+  background: rgba(108, 138, 255, 0.08);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 12px 0;
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+/* Continue button */
+.continue-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  align-self: flex-start;
+}
+.continue-btn:hover {
+  background: #5a7aff;
+}
+.continue-btn:active {
+  transform: scale(0.97);
+}
+
+/* Step indicator */
+.step-indicator {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding-top: 4px;
+}
+
+/* ===== Equation area ===== */
+.equation-area {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+}
+
+.equation-area .reactive-tex {
+  margin: 6px 0;
+  text-align: center;
+  min-height: 1.6em;
+  overflow: hidden;
+}
+
+.equation-area .reactive-tex .katex-display {
+  margin: 0;
+}
+
+.equation-area .reactive-tex .katex {
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+.equation-area .equation-label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+/* ===== Controls ===== */
+.controls-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ===== Canvas ===== */
+.canvas-area {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 1;
+  max-height: 600px;
+}
+
+.lesson-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* ===== Slider ===== */
+.slider-control {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.slider-label-row label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.slider-value {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 800px) {
+  .lesson-content {
+    grid-template-columns: 1fr;
+  }
+  .lesson-left {
+    position: static;
+    max-height: none;
+  }
+  .canvas-area {
+    aspect-ratio: auto;
+    height: 400px;
+  }
+  .card-preview {
+    display: none;
+  }
+}
